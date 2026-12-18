@@ -85,6 +85,7 @@ const seriesGroups=[
  ui('Check').onclick=()=>{
   if(locked)return
   const correct=placed.size===target.positions.length&&target.positions.every(([key,qty])=>placed.get(key)===qty)
+  answerFeedback(correct)
   info.textContent=correct?'Correct':'Incorrect'
   info.className=correct?'right':'wrong'
   if(correct){

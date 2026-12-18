@@ -171,6 +171,7 @@
  ui('Check').onclick=()=>{
   if(locked)return
   const ok=placed.size===expected.size&&Array.from(expected).every(([key,k])=>placed.get(key)===k)
+  answerFeedback(ok)
   result.textContent=ok?'Correct !':'Incorrect · Réessayez'
   if(ok){
    locked=true

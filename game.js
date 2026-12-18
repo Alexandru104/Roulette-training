@@ -1,3 +1,44 @@
+const answerFeedback=(()=>{
+ const toggle=document.getElementById('soundToggle')
+ const glow=document.getElementById('answerGlow')
+ let enabled=true,audio,pulse
+ try{enabled=localStorage.getItem('rouletteSound')!=='off'}catch{}
+ function update(){
+  toggle.textContent=enabled?'Son activé':'Son coupé'
+  toggle.setAttribute('aria-pressed',String(enabled))
+ }
+ update()
+ toggle.onclick=()=>{
+  enabled=!enabled
+  update()
+  try{localStorage.setItem('rouletteSound',enabled?'on':'off')}catch{}
+ }
+ return correct=>{
+  if(glow.animate&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+   pulse?.cancel()
+   glow.style.color=correct?'#38ec94':'#ff5263'
+   pulse=glow.animate([{opacity:0},{opacity:.38,offset:.22},{opacity:0}],420)
+  }
+  if(!enabled)return
+  try{
+   audio??=new (window.AudioContext||window.webkitAudioContext)()
+   if(audio.state!=='running')audio.resume().catch(()=>{})
+   const now=audio.currentTime
+   function tone(hz,start,duration){
+    const osc=audio.createOscillator(),volume=audio.createGain()
+    osc.frequency.value=hz
+    volume.gain.setValueAtTime(0,start)
+    volume.gain.linearRampToValueAtTime(.026,start+.014)
+    volume.gain.exponentialRampToValueAtTime(.0001,start+duration)
+    osc.connect(volume).connect(audio.destination)
+    osc.start(start)
+    osc.stop(start+duration)
+   }
+   if(correct){tone(660,now,.13);tone(880,now+.08,.17)}
+   else tone(294,now,.2)
+  }catch{}
+ }
+})()
 const wheel=[0,32,15,19,4,21,2,25,17,34,6,27,13,36,11,30,8,23,10,5,24,16,33,1,20,14,31,9,22,18,29,7,28,12,35,3,26]
 const color=n=>!n?'#008558':wheel.indexOf(n)%2?'#be2837':'#111b21'
 const zone=i=>i>=11&&i<=22?'Tiers du cylindre':i<=7||i>=28?'Voisins du Zéro':'Orphelins'
@@ -209,7 +250,9 @@ const payments=Array.from(document.querySelectorAll('.payments form'),(form,i)=>
  }
  function finish(pass){
   if(input.disabled)return
-  if(!pass&&Number(input.value)!==answer()){
+  const correct=Number(input.value)===answer()
+  if(!pass)answerFeedback(correct)
+  if(!pass&&!correct){
    form.className='wrong';message.textContent='Réessayez'
    input.focus();input.select()
    return

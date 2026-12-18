@@ -91,6 +91,7 @@ function centerOrder(){
   const name=hit.dataset.color
   if(step>=targets.length||targets.slice(0,step).some(t=>t.color[0]===name))return
   const ok=targets[step].color[0]===name
+  answerFeedback(ok)
   status.style.color=ok?'#77efac':'#ff8989'
   if(!ok){errors++;status.textContent='Pas encore · Réessayez';return}
   step++

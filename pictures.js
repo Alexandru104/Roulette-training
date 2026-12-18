@@ -20,15 +20,32 @@ let pictureTimer
   }
  }
  const signatures=models.map(row=>row.slice().sort((a,b)=>a-b).join(','))
- const rounds=[]
+ const rounds=[],pairs=[],others=[]
+ models.forEach((row,id)=>{
+  const sum=row.reduce((total,j)=>total+spots[j].pay,0)
+  if(sum===25)pairs.push(id)
+  else others.push(id)
+ })
+ function shuffle(ids){
+  for(let i=ids.length-1;i>0;i--){
+   const j=randomInt(0,i)
+   ;[ids[i],ids[j]]=[ids[j],ids[i]]
+  }
+  return ids
+ }
+ let remaining=[]
  function addSeries(){
-  const order=models.map((_,i)=>i)
+  // Rotate all eight 25-point figures over two sets of 28 rounds.
+  if(!remaining.length)remaining=shuffle([...pairs])
+  const selected=remaining.splice(0,pairs.length/2)
+  const extra=shuffle([...others]).slice(0,pairs.length-selected.length)
+  const order=[...others,...selected,...extra]
   do{
-   for(let i=order.length-1;i>0;i--){
-    const j=randomInt(0,i)
-    ;[order[i],order[j]]=[order[j],order[i]]
-   }
-  }while(order.some((id,i)=>signatures[id]===signatures[i?order[i-1]:rounds[rounds.length-1]]))
+   shuffle(order)
+  }while(order.some((id,i)=>{
+   const prev=i?order[i-1]:rounds[rounds.length-1]
+   return signatures[id]===signatures[prev]||(pairs.includes(id)&&pairs.includes(prev))
+  }))
   rounds.push(...order)
  }
  let index=-1,current
@@ -54,6 +71,7 @@ let pictureTimer
   if(k==='OK'){
    if(!field.value)return
    const correct=Number(field.value)===r.sum
+  answerFeedback(correct)
    field.className=correct?'right':'error'
    output.textContent=correct?'Exact !':'Réessayez'
    if(correct)pictureTimer=setTimeout(()=>show(index+1),1100)
