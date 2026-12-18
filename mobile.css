@@ -33,7 +33,7 @@ button,input{touch-action:manipulation}
  body{padding:0 1%}
  header{float:right;border:0;margin-left:6px}
  header strong{display:none}
- #exercise main{display:grid;grid-template-columns:minmax(0,1fr) 25%;column-gap:8px;clear:both;align-items:center}
+ main{display:grid;grid-template-columns:minmax(0,1fr) 25%;column-gap:8px;clear:both;align-items:center}
  #pad{grid-column:2;grid-row:1/3;margin:0;width:100%;align-self:stretch;padding:4px 0}
  #pad button{height:auto}
  .payments form{padding:4px;gap:2px}
@@ -352,48 +352,23 @@ button,input{touch-action:manipulation}
 }
 
 @media(max-width:950px),(pointer:coarse){
- body{padding-bottom:calc(10px + env(safe-area-inset-bottom));-webkit-text-size-adjust:100%}
- button,header a,#calls select,#calls #liveLevel,select{min-height:44px}
- header a{display:inline-flex;align-items:center}
- #calls select,#calls #liveLevel,select,input{font-size:16px}
- button:active:not(:disabled){filter:brightness(1.25)}
- #orderBoard,#seriesFelt,#liveBoard,#felt,#pad,#picPad,#orderColors{
-  user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation
- }
- #orderScroll,#liveScroll,#seriesScroll,#scroll,#oval,#liveOval{
-  overscroll-behavior-x:contain;border-radius:12px
- }
- #orderBoard,#seriesScroll.enlarged #seriesFelt{min-width:1320px}
- #orderScroll,#seriesScroll.enlarged{max-height:clamp(300px,48svh,465px)}
- #orderColors{gap:6px;margin:8px 0}
- #orderColors button{padding:6px 9px;font-size:14px}
- .orderChoices{align-items:flex-start;gap:6px}
- #orderUndo{margin-top:8px}
- .orderBar,.seriesModes,#seriesActions{margin:6px 0;gap:6px}
- #orderPrompt{margin:6px 0;font-size:14px}
- #orderWinner{font-size:18px}
- #orderPage header,#calls header,#pictures header,#seriesPage header{padding:2px 0}
- #orderBoard [data-color]:active circle,#seriesFelt [data-spot]:active,#liveBoard [data-spot]:active{fill:#fff7}
- #exercise #oval{overflow-x:auto}
- #exercise #track{min-width:660px;max-height:none}
- #exercise .payments .hint,#exercise .payments .skip,#exercise .payments input{height:44px}
- #exercise .payments .hint{width:44px}
- .picControls,.practice>*{min-width:0}
- #picAnswer{min-width:0}
+ #calls{padding-bottom:calc(10px + env(safe-area-inset-bottom));-webkit-text-size-adjust:100%}
+ #calls button,#calls header a,#calls select,#calls #liveLevel{min-height:44px}
+ #calls header a{display:inline-flex;align-items:center}
+ #calls select,#calls #liveLevel{font-size:16px}
+ #calls button:active:not(:disabled){filter:brightness(1.25)}
+ #liveBoard{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
+ #liveScroll,#liveOval{overscroll-behavior-x:contain;border-radius:12px}
+ #calls header{padding:2px 0}
+ #liveBoard [data-spot]:active{fill:#fff7}
  .liveHeading,.liveBets,.liveTools{margin:6px 0}
  .liveHeading b{flex-shrink:0}
  #liveResult{margin:5px 0}
 }
 @media(max-width:950px) and (orientation:portrait){
- #exercise #scroll.zoom #felt{width:clamp(780px,103svh,1080px)}
- #picPad button,#pad button{min-height:clamp(46px,6.6svh,64px);height:clamp(46px,6.6svh,64px)}
  #liveScroll{max-height:clamp(220px,calc(100svh - 485px),390px)}
 }
 @media(max-width:480px){
- .orderBar button,#seriesActions button:not(#seriesUndo){padding:6px 8px;font-size:14px}
- #orderRanges{order:2}
- #orderNext{margin-left:auto}
- #seriesTarget{font-size:16px;letter-spacing:0;margin:0}
  #calls .liveHeading h2{font-size:16px}
  #calls .liveHeading{gap:6px}
  #calls .liveHeading div{flex:1;min-width:110px}
@@ -401,23 +376,8 @@ button,input{touch-action:manipulation}
  #calls #liveLevel{padding:4px;font-size:16px;max-width:39%}
 }
 @media(orientation:landscape) and (max-height:600px){
- #seriesPage main{max-width:none}
- #seriesScroll.enlarged{max-height:clamp(208px,62svh,350px)}
- #exercise #track{min-width:560px}
- #seriesTrack{max-height:22svh}
  #liveTrack{width:700px;margin:auto}
- #orderPage header,#seriesPage header,#pictures header,#calls header{margin:0}
- #orderTest,#seriesTest,#orderRanges button{min-width:44px}
- #orderPage #orderPrompt{margin:2px 0}
- #orderScroll{max-height:clamp(300px,calc(100svh - 183px),350px)}
- #seriesPage.testing main{display:grid;grid-template-columns:minmax(0,1fr) 160px;gap:6px}
- .testing .seriesModes,.testing #seriesActions,.testing #seriesInfo{grid-column:2;margin:0;align-content:center}
- .testing #seriesTrack{grid-column:1;grid-row:1;margin:0}
- .testing #seriesScroll{grid-column:1;grid-row:2/4;align-self:start}
- .testing #seriesTarget{font-size:14px;letter-spacing:0;margin:0}
- .testing .seriesModes button,.testing #seriesActions button{padding:5px;font-size:14px}
- .testing #seriesActions #seriesUndo{font-size:24px}
- .testing #seriesActions small{text-align:center}
+ #calls header{margin:0}
  #liveCall{display:grid;grid-template-columns:43% minmax(0,1fr);column-gap:10px;align-items:center}
  .liveHeading,.liveBets,#liveOval{grid-column:1;margin:3px 0;min-width:0}
  .liveHeading{gap:6px;flex-wrap:nowrap}
@@ -437,14 +397,4 @@ button,input{touch-action:manipulation}
  .liveTools{grid-column:1/-1;justify-content:center}
  .liveAnswers{margin:0}
  #liveResult{grid-column:1/-1;grid-row:5;text-align:center}
-}
-@media(orientation:landscape) and (max-height:600px) and (min-width:741px){
- #orderPage main{display:grid;grid-template-columns:minmax(0,1fr) 330px;column-gap:10px;align-items:start}
- #orderScroll{grid-column:1;grid-row:1/5;margin-top:5px;max-height:max(300px,calc(100svh - 62px))}
- #orderPage main>:not(#orderScroll){grid-column:2}
- #orderRanges{order:1}
- #orderPage .orderBar{gap:5px}
- #orderPage .orderBar button{font-size:14px;padding:6px}
- #orderColors button{padding:5px}
- #orderList{margin:4px 0}
 }
