@@ -15,7 +15,7 @@ function showView(){
  document.getElementById('pictures').hidden=!picture
  if(!picture)clearTimeout(pictureTimer)
  exerciseView.hidden=!playing
- document.title=(callsOpen?'Les annonces':series?'Les séries':order?'Ordre de paiement':picture?'Les figures':playing?'Calcul des paiements':'Exercices')+' · Atelier'
+ document.title=homeView.hidden?(callsOpen?'Les annonces':series?'Les séries':order?'Ordre de paiement':picture?'Les figures':'Calcul des paiements')+' · Roulette européenne':'Roulette européenne'
  if(!playing){
   if(menu.open)menu.close()
   clearTimeout(timer)
@@ -27,6 +27,24 @@ function showView(){
 }
 window.addEventListener('hashchange',showView)
 showView()
+
+if(!homeView.hidden && matchMedia('(prefers-reduced-motion: no-preference)').matches){
+ const intro=document.createElement('div')
+ intro.id='atelierIntro'
+ intro.setAttribute('aria-hidden','true')
+ intro.innerHTML='<svg viewBox="-35 -28 240 300"><defs><linearGradient id="introGold" x2="1" y2="1"><stop stop-color="#ab7424"/><stop offset=".38" stop-color="#ffedb9"/><stop offset=".7" stop-color="#daaa50"/><stop offset="1" stop-color="#fff1bd"/></linearGradient></defs>'+monogram(85,122,244,'url(#introGold)')+'</svg>'
+ intro.insertAdjacentHTML('beforeend','<span>LE CLUB</span><span>BARRIÈRE</span><span>PARIS 104 CHAMPS-ÉLYSÉES</span>')
+ const dismiss=()=>{
+  intro.remove()
+  window.removeEventListener('keydown',dismiss)
+  window.removeEventListener('hashchange',dismiss)
+ }
+ intro.onclick=dismiss
+ window.addEventListener('keydown',dismiss)
+ window.addEventListener('hashchange',dismiss)
+ homeView.prepend(intro)
+ setTimeout(dismiss,3100)
+}
 
 function menuChip(x,y,r){
  return '<g transform="translate('+x+' '+y+')"><circle cy="3" r="'+r+'" fill="#542534"/><circle r="'+r+'" fill="#ff91ad" stroke="#461c32" stroke-width="2"/><circle r="'+(r-3)+'" fill="none" stroke="#fff5ed" stroke-width="4" stroke-dasharray="6 6" pathLength="96"/><circle r="'+(r-7)+'" fill="#d95681"/></g>'
