@@ -6,12 +6,12 @@
  const positions=new Map(bets.map(b=>[b.nums.join('-'),b]))
  const expected=new Map(),placed=new Map(),moves=[]
  const board=ui('Board')
- let previous=0,locked=false,advanceTimer
+ let previous=null,locked=false,advanceTimer
  const units=group=>group.positions.reduce((sum,[,qty])=>sum+qty,0)
  const novice=[[1,2,4,6,8,10],[1,2,4,6,8],[1,2,4,6,8,10]]
  function take(list){return list.splice(randomInt(0,list.length-1),1)[0]}
  function generate(level=Number(ui('Level').value)){
-  const index=(previous+randomInt(1,2))%3
+  const index=previous===null?randomInt(0,2):(previous+randomInt(1,2))%3
   const group=seriesGroups[index]
   const winner=take(wheel.filter((_,i)=>zone(i)===group.name))
   const count=level===0?1:level===1?randomInt(1,2):randomInt(2,4)
@@ -187,6 +187,11 @@
   const {index,winner,stake,neighbors}=currentRound
   start({index,winner,stake:stake/old*unit,neighbors:neighbors.map(([n,cash])=>[n,cash/old*unit])})
  })
- start({index:0,winner:2,stake:36*unit,neighbors:[[21,10*unit]]})
- result.textContent='Touchez les stations gagnantes. Chaque touche ajoute un jeton.'
+ document.getElementById('calls').addEventListener('exercise-open',()=>{
+  start(generate())
+  result.textContent='Touchez les stations gagnantes. Chaque touche ajoute un jeton.'
+ })
+ window.addEventListener('hashchange',()=>{
+  if(location.hash!=='#annonces')clearTimeout(advanceTimer)
+ })
 })()

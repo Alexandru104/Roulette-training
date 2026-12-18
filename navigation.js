@@ -3,6 +3,7 @@ const exerciseView=document.getElementById('exercise')
 function showView(){
  const callsOpen=location.hash==='#annonces'
  document.getElementById('calls').hidden=!callsOpen
+ if(callsOpen)document.getElementById('calls').dispatchEvent(new Event('exercise-open'))
  const playing=location.hash==='#calcul'
  const picture=location.hash==='#pictures'
  const series=location.hash==='#series'
@@ -19,11 +20,8 @@ function showView(){
   if(menu.open)menu.close()
   clearTimeout(timer)
  }else{
-  const n=Number(winner.textContent)
-  race(n)
-  focusWinner()
-  revealActive()
-  if(active===-1&&!returnRound)timer=setTimeout(round,1100)
+  if(returnRound)round()
+  round()
  }
  window.scrollTo(0,0)
 }

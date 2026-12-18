@@ -146,6 +146,7 @@ button,input{touch-action:manipulation}
 .orderBar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:14px 0}
 #orderCount{margin-left:auto}
 #orderScroll{overflow:auto}
+#orderPage:has(#orderLearn[aria-pressed=true]) #orderBoard{min-width:0}
 #orderBoard{min-width:890px;background:radial-gradient(ellipse at top,#12815c,#045039);border-radius:14px;border:2px solid #bc9658}
 #orderBoard g[role=button]{cursor:pointer;touch-action:manipulation}
 #orderBoard g[role=button]:hover circle:last-of-type{stroke:white;stroke-width:3}

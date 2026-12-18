@@ -342,7 +342,6 @@ menu.onclose=()=>{
  filters.forEach(f=>f.checked=enabled.has(Number(f.value)))
  updateFilters()
 }
-round()
 
 
 
