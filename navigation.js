@@ -1,6 +1,8 @@
 const homeView=document.getElementById('home')
 const exerciseView=document.getElementById('exercise')
 function showView(){
+ const callsOpen=location.hash==='#annonces'
+ document.getElementById('calls').hidden=!callsOpen
  const playing=location.hash==='#calcul'
  const picture=location.hash==='#pictures'
  const series=location.hash==='#series'
@@ -8,11 +10,11 @@ function showView(){
  const order=location.hash==='#ordre'
  document.getElementById('orderPage').hidden=!order
  if(order)centerOrder()
- homeView.hidden=playing||picture||order||series
+ homeView.hidden=callsOpen||playing||picture||order||series
  document.getElementById('pictures').hidden=!picture
  if(!picture)clearTimeout(pictureTimer)
  exerciseView.hidden=!playing
- document.title=(series?'Les séries':order?'Ordre de paiement':picture?'Picture Bets':playing?'Calcul des paiements':'Exercices')+' · Atelier'
+ document.title=(callsOpen?'Les annonces':series?'Les séries':order?'Ordre de paiement':picture?'Les figures':playing?'Calcul des paiements':'Exercices')+' · Atelier'
  if(!playing){
   if(menu.open)menu.close()
   clearTimeout(timer)

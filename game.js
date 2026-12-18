@@ -39,7 +39,7 @@ function chip(x,y,k,c){
 }
 
 
-function race(n,target=track,seriesName=null){
+function race(n,target=track,seriesName=null,overlay=null){
  const R=52,L=848,step=2*(L+Math.PI*R)/37, gold='#ffdb86'
  function point(i,r=R){
   let d=((i+0.5)%37)*step-Math.PI*R/2
@@ -53,7 +53,7 @@ function race(n,target=track,seriesName=null){
   return [96-r*Math.sin(d/R),78+r*Math.cos(d/R)]
  }
  const idx=wheel.indexOf(n)
- const selected=seriesName||zone(idx)
+ const selected=seriesName||(idx>=0?zone(idx):null)
 
  let s='<rect x="24" y="6" width="992" height="144" rx="72" fill="#063e32"/>',highlight=''
  wheel.forEach((v,i)=>{
@@ -74,8 +74,8 @@ function race(n,target=track,seriesName=null){
  for(const [cx,name,on] of [[275,'Voisins du Zéro',selected===zone(0)],[588,'Orphelins',selected===zone(8)],[850,'Tiers du cylindre',selected===zone(11)]]){
   s+=label(cx,78,name,20,on?gold:'white')
  }
- target.innerHTML=s+highlight
- if(seriesName)return
+ target.innerHTML=s+highlight+(overlay?overlay(point):"")
+ if(seriesName||target!==track)return
  const viewport=document.getElementById('oval')
  viewport.scrollLeft=point(idx)[0]*track.clientWidth/1040-viewport.clientWidth/2
 }
@@ -101,25 +101,35 @@ function drawBet(pool,levelValue){
 }
 const difficulty={1:[3,10],3:[11,25],5:[26,50],custom:[10,30]}
 function randomInt(min,max){return min+Math.floor(Math.random()*(max-min+1))}
-function stacks(levelValue,available){
+function chipLimit(bet){
+ return ({1:20,2:40,3:60,4:80,6:120})[bet.nums.length]??Infinity
+}
+function capacity(pool){return pool.reduce((sum,b)=>sum+chipLimit(b),0)}
+function stacks(levelValue,pool){
  const [low,high]=difficulty[levelValue]
+ const count=randomInt(low,Math.min(high,capacity(pool)))
  if(levelValue==="custom")levelValue=3
- const count=randomInt(low,high)
- const limit=Math.min(count,available)
+ const limit=Math.min(count,pool.length)
  const roll=Math.random()
  const fullChance={1:.04,3:.08,5:.12}[levelValue]
  let size
  if(limit<=2||roll<fullChance)size=limit
  else if(roll<{1:.86,3:.76,5:.64}[levelValue])size=randomInt(2,Math.min(4,limit))
  else size=randomInt(Math.min(5,limit),limit)
- const piles=Array(size).fill(1)
- for(let i=piles.length;i<count;i++)piles[randomInt(0,piles.length-1)]++
+ const chosen=[]
+ while(chosen.length<size||capacity(chosen)<count)chosen.push(drawBet(pool,levelValue))
+ const piles=chosen.map(b=>({b,k:1}))
+ const open=piles.slice()
+ for(let i=piles.length;i<count;i++){
+  const j=randomInt(0,open.length-1)
+  if(++open[j].k===chipLimit(open[j].b))open.splice(j,1)
+ }
  return piles
 }
 let enabled=new Set([0,1,2,3,4])
-function eligible(){
- const allowed=bets.filter(b=>enabled.has(family[b.name]))
- const numbers=Array.from(new Set(allowed.flatMap(b=>b.nums)))
+function eligible(types=enabled,minimum=difficulty[savedLevel][0]){
+ const allowed=bets.filter(b=>types.has(family[b.name]))
+ const numbers=Array.from(new Set(allowed.flatMap(b=>b.nums))).filter(n=>capacity(allowed.filter(b=>b.nums.includes(n)))>=minimum)
  return {allowed,numbers}
 }
 let lastRound=null,returnRound=null
@@ -167,8 +177,7 @@ function round(){
  winner.textContent=n;winner.style.background=color(n);sector.textContent=zone(wheel.indexOf(n));race(n)
  const pos=bets.find(b=>b.nums.length===1&&b.nums[0]===n);s+=n===0?zeroCell(true):rect(pos.x-36,pos.y-35,72,70,'none','#ffda72',5)
  total=0
- for(const k of stacks(savedLevel,pool.length)){
- const b=drawBet(pool,savedLevel==="custom"?3:savedLevel)
+ for(const {b,k} of stacks(savedLevel,pool)){
 
  total+=k*b.pay
  s+=chip(b.x,b.y,k,'#ff91ad')
@@ -305,15 +314,28 @@ function updateFilters(){
 filters.forEach(f=>f.onchange=updateFilters)
 menu.querySelector('form').onsubmit=e=>{
  e.preventDefault()
+ const types=new Set(filters.filter(f=>f.checked).map(f=>Number(f.value)))
+ const minimum=level.value==='custom'?lowCount.valueAsNumber:difficulty[level.value][0]
+ if(!eligible(types,minimum).numbers.length){
+  const allowed=eligible(types,1).allowed
+  const max=Math.max(...wheel.map(n=>capacity(allowed.filter(b=>b.nums.includes(n)))))
+  const error=document.getElementById('limitError')
+  error.textContent='Maximum possible avec ces paris : '+max+' jetons. Diminuez le minimum ou ajoutez un type de pari.'
+  error.scrollIntoView({block:'nearest'})
+  return
+ }
  savedLevel=level.value
  if(savedLevel==='custom')difficulty.custom=[lowCount.valueAsNumber,highCount.valueAsNumber]
  if(returnRound){restore(returnRound);returnRound=null}
- enabled=new Set(filters.filter(f=>f.checked).map(f=>Number(f.value)))
+ enabled=types
  applyValues()
  menu.close()
  round()
 }
+function clearLimitError(){document.getElementById('limitError').textContent=''}
+menu.addEventListener('input',clearLimitError)
 menu.onclose=()=>{
+ clearLimitError()
  valueOptions.forEach((item,i)=>item.checked=!payments[i+1].form.hidden)
  level.value=savedLevel
  resetRange()
@@ -321,6 +343,7 @@ menu.onclose=()=>{
  updateFilters()
 }
 round()
+
 
 
 

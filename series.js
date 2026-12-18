@@ -1,9 +1,10 @@
-;(()=>{
- const groups=[
+const seriesGroups=[
   {name:zone(0),positions:[['0-2-3',2],['4-7',1],['12-15',1],['18-21',1],['19-22',1],['25-26-28-29',2],['32-35',1]]},
   {name:zone(8),positions:[['1',1],['6-9',1],['14-17',1],['17-20',1],['31-34',1]]},
   {name:zone(11),positions:[['5-8',1],['10-11',1],['13-16',1],['23-24',1],['27-30',1],['33-36',1]]}
  ]
+;(()=>{
+ const groups=seriesGroups
  const board=document.getElementById('seriesFelt')
  const buttons=document.getElementById('seriesButtons')
  const info=document.getElementById('seriesInfo')
