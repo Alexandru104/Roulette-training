@@ -339,3 +339,14 @@ button,input{touch-action:manipulation}
  #callIcon{right:9px;top:16px;width:46%}
  #startCalls b{font-size:clamp(17px,5vw,22px)}
 }
+
+.orderChoices{display:flex;align-items:center;gap:10px}
+#orderUndo,#seriesUndo{flex:none;width:44px;height:44px;padding:0;font-size:24px;line-height:1}
+#seriesUndo:disabled{opacity:.45}
+@media(max-width:950px),(pointer:coarse){
+ #liveBoard{min-width:1320px}
+ #liveScroll{max-height:clamp(240px,45svh,390px);border-radius:14px}
+}
+@media(orientation:landscape) and (max-height:550px){
+ #liveScroll{max-height:clamp(190px,52svh,280px)}
+}

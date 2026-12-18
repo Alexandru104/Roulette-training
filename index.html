@@ -135,7 +135,7 @@ h3{margin:14px 0 10px}h3 small{font-weight:400}
 <button id="orderNext">Suivant →</button></div>
 <p id="orderPrompt"></p>
 <div id="orderScroll"><svg id="orderBoard" viewBox="0 0 1120 390" aria-label="Positions gagnantes"></svg></div>
-<div id="orderColors"></div>
+<div class="orderChoices"><button id="orderUndo" title="Annuler la dernière couleur" aria-label="Annuler la dernière couleur" hidden disabled>↶</button><div id="orderColors"></div></div>
 <output aria-live="polite" id="orderStatus"></output><ol id="orderList"></ol>
 </main></div>
 <div id="seriesPage" hidden>
@@ -152,7 +152,7 @@ h3{margin:14px 0 10px}h3 small{font-weight:400}
 <div id="seriesActions" hidden>
 <small>1 touche : 1 jeton · 2 touches : 2 jetons · 3 touches : retirer</small>
 <button id="seriesZoom" aria-pressed="false">Zoom</button>
-<button id="seriesUndo">Annuler</button>
+<button id="seriesUndo" aria-label="Annuler la dernière action" title="Annuler la dernière action">↶</button>
 <button id="seriesClear">Effacer</button>
 <button id="seriesCheck">Vérifier</button>
 </div>

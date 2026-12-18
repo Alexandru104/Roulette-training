@@ -36,7 +36,7 @@ function centerOrder(){
   visible=shuffled(palette).slice(0,count)
   const colors=shuffled(visible)
   targets=test?shuffled(seq[n]).slice(0,count).sort((a,b)=>seq[n].indexOf(a)-seq[n].indexOf(b)).map((bet,i)=>({bet,color:colors[i]})):[]
-  for(const id of ['List','Colors','Status','Prompt','Next','Winner'])el(id).hidden=!test
+  for(const id of ['List','Colors','Status','Prompt','Next','Winner','Undo'])el(id).hidden=!test
   series.hidden=!test
   board.dataset.winner=String(n)
   el('Winner').textContent='N° '+n
@@ -71,6 +71,7 @@ function centerOrder(){
    }
   }
   board.innerHTML=svg
+  el('Undo').disabled=!step
   el('Colors').innerHTML=test?visible.map(([name,c])=>{
    const paid=targets.slice(0,step).some(t=>t.color[0]===name)
    return '<button data-color="'+name+'" style="--ink:'+c+'" '+(paid?'disabled':'')+'>'+name+'</button>'
@@ -90,6 +91,14 @@ function centerOrder(){
   step++
   if(step===targets.length)scheduleNext()
   status.textContent=step===targets.length?'Terminé · '+(errors?errors+' erreur(s)':'Sans faute !'):'Correct · '+step+' / '+targets.length
+  draw()
+ }
+ el('Undo').onclick=()=>{
+  if(!test||!step)return
+  clearTimeout(advanceTimer)
+  step--
+  status.style.color=''
+  status.textContent=step?step+' / '+targets.length:''
   draw()
  }
  board.onclick=el('Colors').onclick=choose

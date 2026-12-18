@@ -113,12 +113,15 @@
  function centerView(){
   const num=Number(document.querySelector('.liveHeading b').textContent)
   const box=ui('Scroll'),oval=ui('Oval')
-  box.scrollLeft=positions.get(String(num)).x*board.clientWidth/1120-box.clientWidth/2
+  if(!box.clientWidth)return
+  const spot=positions.get(String(num))
+  box.scrollLeft=spot.x*board.clientWidth/1120-box.clientWidth/2
+  box.scrollTop=spot.y*board.clientHeight/390-box.clientHeight/2
   const labelNode=ui('Track').querySelector('.seriesStake')
   const x=labelNode.getBoundingClientRect().left-ui('Track').getBoundingClientRect().left
   oval.scrollLeft=x+labelNode.getBoundingClientRect().width/2-oval.clientWidth/2
  }
- window.addEventListener('hashchange',centerView)
+ new ResizeObserver(centerView).observe(ui('Scroll'))
  window.addEventListener('resize',centerView)
  const result=ui('Result')
  let showing=false
