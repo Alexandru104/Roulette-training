@@ -299,7 +299,7 @@ button,input{touch-action:manipulation}
 #liveBoard [data-spot]{cursor:pointer}
 #liveBoard [data-spot]:focus-visible{stroke:#ffda72}
 .liveTools{flex-wrap:wrap}
-.liveTools [aria-pressed=true]{background:#174b3f;border-color:#8ce5bc}
+
 #liveCheck{background:#efca85;color:#142322;font-weight:650;margin-left:auto}
 #liveResult{min-height:24px;text-align:center}
 @media(max-width:760px){
@@ -316,12 +316,13 @@ button,input{touch-action:manipulation}
 #liveUndo,#liveHint{width:44px;padding:0;font-size:24px;line-height:1}
 #liveHint{border-radius:50%;color:#efca85;border-color:#ba995d}
 #liveHint[aria-pressed=true]{background:#efca85;color:#122626}
-#liveSkip{margin-left:18px;background:transparent}
+.livePair{display:flex;align-items:center;gap:8px}
+#liveSkip{background:transparent}
 @media(max-width:760px){
  .liveTools{justify-content:center}
  .liveAnswers{width:100%;margin:6px 0 0;gap:10px}
  #liveCheck{margin-left:0;flex:1}
- #liveSkip{margin-left:14px}
+ .livePair{gap:6px}
 }
 
 .tableUnit{display:flex;align-items:center;gap:8px;color:#c2d7d2;margin-left:auto}

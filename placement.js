@@ -73,7 +73,6 @@
   locked=false
   showing=false
   ui('Check').disabled=false
-  tool(1)
   const number=document.querySelector('.liveHeading b')
   number.textContent=winner
   number.style.background=color(winner)
@@ -122,12 +121,7 @@
  window.addEventListener('hashchange',centerView)
  window.addEventListener('resize',centerView)
  const result=ui('Result')
- let delta=1,showing=false
- function tool(d){
-  delta=d
-  ui('Add').setAttribute('aria-pressed',String(d===1))
-  ui('Remove').setAttribute('aria-pressed',String(d===-1))
- }
+ let showing=false
  function render(){
   board.querySelector('.liveChips').innerHTML=Array.from(showing?expected:placed,([key,qty])=>{
    const {x,y}=positions.get(key)
@@ -135,7 +129,7 @@
   }).join('')
   ui('Undo').disabled=showing||!moves.length
   ui('Reset').disabled=showing||!placed.size
-  ui('Check').disabled=ui('Add').disabled=ui('Remove').disabled=showing
+  ui('Check').disabled=showing
   ui('Hint').disabled=false
   ui('Hint').setAttribute('aria-pressed',String(showing))
   ui('Hint').setAttribute('aria-label',showing?'Masquer la solution':'Afficher la solution')
@@ -154,24 +148,23 @@
  function change(e){
   const key=e.target.dataset.spot
   if(showing||locked||!key)return
-  const k=(placed.get(key)||0)+delta
-  if(k<0||k>100)return
+  const k=(placed.get(key)||0)+1
+  if(k>100)return
   moves.push(new Map(placed))
-  if(k)placed.set(key,k)
-  else placed.delete(key)
+  placed.set(key,k)
   render()
  }
  board.onclick=change
  board.onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();change(e)}}
- ui('Add').onclick=()=>tool(1)
- ui('Remove').onclick=()=>tool(-1)
+
+
  ui('Undo').onclick=()=>{
   if(locked||!moves.length)return
   placed.clear()
   moves.pop().forEach((qty,key)=>placed.set(key,qty))
   render()
  }
- ui('Reset').onclick=()=>{if(locked)return;moves.push(new Map(placed));placed.clear();tool(1);render()}
+ ui('Reset').onclick=()=>{if(locked)return;moves.push(new Map(placed));placed.clear();render()}
  ui('Check').onclick=()=>{
   if(locked)return
   const ok=placed.size===expected.size&&Array.from(expected).every(([key,k])=>placed.get(key)===k)
