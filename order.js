@@ -2,8 +2,12 @@ const paymentOrder=[["0-1-2-3","0-1-2","0-2-3","0-1","0-2","0-3","0"],["1-2-3-4-
 function centerOrder(){
  const board=document.getElementById('orderBoard')
  const n=Number(board.dataset.winner)
+ // Include the sixains on the lower edge even when the winner is on the top row.
+ const y=(82+272)/2
+ board.parentElement.scrollTop=y*board.clientHeight/390-board.parentElement.clientHeight/2
  board.parentElement.scrollLeft=(n?131+78*Math.floor((n-1)/3):53)*board.clientWidth/1120-board.parentElement.clientWidth/2
 }
+window.addEventListener('resize',centerOrder)
 ;(()=>{
  const el=id=>document.getElementById('order'+id)
  const board=el('Board'),series=el('Ranges'),status=el('Status')
@@ -71,6 +75,10 @@ function centerOrder(){
    }
   }
   board.innerHTML=svg
+  for(const group of board.querySelectorAll('[data-color]')){
+   const chip=group.querySelector('circle')
+   group.insertAdjacentHTML('afterbegin',rect(+chip.getAttribute('cx')-19.5,+chip.getAttribute('cy')-19,39,38,'transparent','none'))
+  }
   el('Undo').disabled=!step
   el('Colors').innerHTML=test?visible.map(([name,c])=>{
    const paid=targets.slice(0,step).some(t=>t.color[0]===name)

@@ -103,8 +103,9 @@ const seriesGroups=[
   buttons.hidden=test
   ui('Page').classList.toggle('testing',test)
   info.removeAttribute('class')
-  ui('Scroll').classList.remove('enlarged')
-  ui('Zoom').setAttribute('aria-pressed','false')
+  const zoom=test&&matchMedia('(max-width:950px),(pointer:coarse)').matches
+  ui('Scroll').classList.toggle('enlarged',zoom)
+  ui('Zoom').setAttribute('aria-pressed',String(zoom))
   if(test)begin()
   else display(selected)
  }

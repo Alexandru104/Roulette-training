@@ -271,8 +271,8 @@ const phoneLayout=matchMedia('(max-width:900px),(pointer:coarse),(max-height:600
 function focusWinner(zoom=phoneLayout.matches){
  const box=felt.parentElement
  box.classList.toggle('zoom',zoom)
- const compact=zoom&&phoneLayout.matches&&matchMedia('(max-height:800px)').matches
- felt.setAttribute('viewBox',compact?'0 42 1120 250':'0 0 1120 390')
+ const compact=zoom&&phoneLayout.matches
+ felt.setAttribute('viewBox',compact?'0 28 1120 270':'0 0 1120 390')
  const n=Number(winner.textContent)
  const x=n?131+78*Math.floor((n-1)/3):53
  box.scrollLeft=zoom?x*felt.clientWidth/1120-box.clientWidth/2:0
@@ -281,6 +281,7 @@ felt.onclick=()=>focusWinner(!felt.parentElement.classList.contains('zoom'))
 window.addEventListener('resize',()=>{
  if(!document.getElementById('exercise').hidden){
   focusWinner(felt.parentElement.classList.contains('zoom'))
+  race(Number(winner.textContent))
   revealActive()
  }
 })
