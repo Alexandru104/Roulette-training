@@ -59,12 +59,12 @@
   }
  }
  function marker(x,y,amount,ink){
-  return '<g transform="translate('+x+' '+y+')"><rect x="-42" y="-19" width="84" height="40" rx="19" fill="#061b1c"/><rect x="-42" y="-21" width="84" height="38" rx="19" fill="'+ink+'" stroke="#fffbef" stroke-width="2"/>'+label(0,-2,amount+' €',amount>=1000?18:21,'#102226')+'</g>'
+  return '<g class="callAmount" transform="translate('+x+' '+y+')"><rect x="-42" y="-19" width="84" height="40" rx="19" fill="#061b1c"/><rect x="-42" y="-21" width="84" height="38" rx="19" fill="'+ink+'" stroke="#fffbef" stroke-width="2"/>'+label(0,-2,amount+' €',amount>=1000?18:21,'#102226')+'</g>'
  }
  function start({index,winner,stake,neighbors}){
   clearTimeout(advanceTimer)
   currentRound={index,winner,stake,neighbors}
-  document.querySelector('.liveHeading h2').textContent='Où placer les jetons de '+unit+' € ?'
+  document.querySelector('.liveHeading h2').textContent='Où placer les jetons de '+unit+' € ?'
   previous=index
   const series=seriesGroups[index]
   solve(series,winner,stake,neighbors)
@@ -103,10 +103,12 @@
   name.setAttribute('y',71)
   name.setAttribute('style','font-size:18px')
   name.insertAdjacentHTML('afterend','<g class="seriesStake" transform="translate('+cx+' 94) scale(1 .75)">'+marker(0,0,stake,'#ffda88')+'</g>')
+  orientLabels(track)
   const center=positions.get(String(winner))
   const outline=winner===0?zeroCell(true):rect(center.x-36,center.y-35,72,70,'none','#ffda72',5)
   board.innerHTML=base+outline+'<g class="liveChips"></g>'+Array.from(positions,([key,b])=>
   '<rect x="'+(b.x-19.5)+'" y="'+(b.y-19)+'" width="39" height="38" data-spot="'+key+'" fill="transparent" role="button" aria-label="'+key+'" tabindex="0"/>').join('')
+  orientLabels(board)
   render()
   centerView()
  }
@@ -115,11 +117,17 @@
   const box=ui('Scroll'),oval=ui('Oval')
   if(!box.clientWidth)return
   const spot=positions.get(String(num))
-  box.scrollLeft=spot.x*board.clientWidth/1120-box.clientWidth/2
-  box.scrollTop=spot.y*board.clientHeight/390-box.clientHeight/2
-  const labelNode=ui('Track').querySelector('.seriesStake')
-  const x=labelNode.getBoundingClientRect().left-ui('Track').getBoundingClientRect().left
-  oval.scrollLeft=x+labelNode.getBoundingClientRect().width/2-oval.clientWidth/2
+  box.scrollLeft=viewCoord(spot.x)*board.clientWidth/1120-box.clientWidth/2
+  box.scrollTop=viewCoord(spot.y,390)*board.clientHeight/390-box.clientHeight/2
+  // Keep the winning pocket, neighbour amounts and series stake together when possible.
+  const track=ui('Track')
+  const markers=[...track.querySelectorAll('.callAmount')]
+  const pocket=Array.from(track.querySelectorAll('text')).find(t=>t.textContent===String(num))
+  const bounds=track.getBoundingClientRect()
+  const areas=[pocket,...markers].map(el=>el.getBoundingClientRect())
+  const left=Math.min(...areas.map(r=>r.left)),right=Math.max(...areas.map(r=>r.right))
+  const center=right-left<=oval.clientWidth-10?(left+right)/2:areas[0].left+areas[0].width/2
+  oval.scrollLeft=center-bounds.left-oval.clientWidth/2
  }
  new ResizeObserver(centerView).observe(ui('Scroll'))
  window.addEventListener('resize',centerView)

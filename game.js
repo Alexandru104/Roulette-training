@@ -1,10 +1,32 @@
+// La perspective change la projection, jamais les clés des mises.
+const playingSurfaces='#felt,#picTable,#orderBoard,#seriesFelt,#liveBoard,#track,#seriesTrack,#liveTrack'
+// Safari peut décaler les textes SVG si leur pivot dépend de transform-box.
+// Utiliser les coordonnées du tapis, y compris pour les montants dans un groupe.
+function orientLabels(svg){
+ for(const text of svg.querySelectorAll('text')){
+  if(text.closest('.pile'))continue
+  const x=Number(text.getAttribute('x'))
+  const y=Number(text.getAttribute('y'))-parseFloat(text.style.fontSize)*.34
+  text.setAttribute('transform','rotate(180 '+x+' '+y+')')
+ }
+}
+function drawSurface(svg,markup){
+ svg.innerHTML=markup
+ if(svg.matches(playingSurfaces))orientLabels(svg)
+}
+function viewCoord(value,extent=1120){
+ return extent-value
+}
 const answerFeedback=(()=>{
  const toggle=document.getElementById('soundToggle')
  const glow=document.getElementById('answerGlow')
  let enabled=true,audio,pulse
  try{enabled=localStorage.getItem('rouletteSound')!=='off'}catch{}
  function update(){
-  toggle.textContent=enabled?'Son activé':'Son coupé'
+  const caption=enabled?'Son activé':'Son coupé'
+  toggle.querySelector('span').textContent=caption
+  toggle.setAttribute('aria-label',caption)
+  toggle.title=caption
   toggle.setAttribute('aria-pressed',String(enabled))
  }
  update()
@@ -68,28 +90,37 @@ for(let i=0;i<12;i++){
  if(i)add(x,272,'Sixain',a-3,a-2,a-1,a,a+1,a+2)
  else add(x,272,'Quatre premiers',0,1,2,3)
 }
-for(let i=0;i<3;i++){cell(1028,44+76*i,78,76,'2:1');cell(92+312*i,272,312,54,['1ʳᵉ','2ᵉ','3ᵉ'][i]+' douzaine')}
+for(let i=0;i<3;i++)cell(1028,44+76*i,78,76,'2:1')
+base+='<g class="outsideBets">'
+for(let i=0;i<3;i++)cell(92+312*i,272,312,54,['1ʳᵉ','2ᵉ','3ᵉ'][i]+' douzaine')
 ;['Manque','PAIR','','','IMPAIR','Passe'].forEach((v,i)=>cell(92+156*i,326,156,50,v,i===2?color(1):i===3?color(2):'none'))
+base+='</g>'
 
 function chip(x,y,k,c){
- let s='<g transform="translate('+x+' '+y+')"><ellipse rx="19" ry="14" fill="#0007" cy="3"/>'
+ let s='<g transform="translate('+x+' '+y+')"><g class="pile"><ellipse rx="19" ry="14" fill="#0007" cy="3"/>'
  const depth=Math.min(k,5), step=Math.min(3,11/Math.max(1,depth-1))
  for(let i=0;i<depth;i++)s+=`<g transform="translate(0 ${-step*i}) scale(1 .72)"><circle r="17" fill="${c}" stroke="#161819"/><circle r="15" fill="none" stroke="white" stroke-width="3" stroke-dasharray="5 6.78"/><circle r="11" fill="none" stroke="#ffffff99"/></g>`
  const top=-step*(depth-1)
- return s+'<ellipse cy="'+top+'" rx="13" ry="9.3" fill="#11252a"/>'+label(0,top,k,k>99?11:16)+'</g>'
+ return s+'<ellipse cy="'+top+'" rx="13" ry="9.3" fill="#11252a"/>'+label(0,top,k,k>99?11:16)+'</g></g>'
 }
 
 
 function race(n,target=track,seriesName=null,overlay=null){
  const R=52,L=848,step=2*(L+Math.PI*R)/37, gold='#ffdb86'
+ // Align the 25/17 and 22/9 boundaries without moving either curved end.
+ const arc=Math.PI*R/2
+ const join=8.5*step-arc
+ function straight(d,edge){
+  return 96+(d<=edge?join*d/edge:join+(L-join)*(d-edge)/(L-edge))
+ }
  function point(i,r=R){
-  let d=((i+0.5)%37)*step-Math.PI*R/2
+  let d=((i+0.5)%37)*step-arc
   if(d<0)return [96+r*Math.sin(d/R),78-r*Math.cos(d/R)]
-  if(d<L)return [96+d,78-r]
+  if(d<L)return [straight(d,8*step-arc),78-r]
   d-=L
   if(d<Math.PI*R)return [944+r*Math.sin(d/R),78-r*Math.cos(d/R)]
   d-=Math.PI*R
-  if(d<L)return [944-d,78+r]
+  if(d<L)return [straight(L-d,9*step-arc),78+r]
   d-=L
   return [96-r*Math.sin(d/R),78+r*Math.cos(d/R)]
  }
@@ -110,15 +141,52 @@ function race(n,target=track,seriesName=null,overlay=null){
  for(const i of [7.5,10.5]){
   const a=x(i),b=x(i===7.5?27.5:22.5),mid=(a+b)/2
   s+='<path d="M'+a+' 46 L'+b+' 110" stroke="#d7bc83" stroke-width="1.3"/>'
-  s+='<circle cx="'+mid+'" cy="78" r="15" fill="#063e32"/>'+monogram(mid,78,24)
+  s+='<circle cx="'+mid+'" cy="78" r="15" fill="#063e32"/>'+'<g class="trackLogo">'+monogram(mid,78,24)+'</g>'
  }
  for(const [cx,name,on] of [[275,'Voisins du Zéro',selected===zone(0)],[588,'Orphelins',selected===zone(8)],[850,'Tiers du cylindre',selected===zone(11)]]){
   s+=label(cx,78,name,20,on?gold:'white')
  }
- target.innerHTML=s+highlight+(overlay?overlay(point):"")
- if(seriesName||target!==track)return
- const viewport=document.getElementById('oval')
- viewport.scrollLeft=point(idx)[0]*track.clientWidth/1040-viewport.clientWidth/2
+ drawSurface(target,s+highlight+(overlay?overlay(point):""))
+ if(target===track||target.id==='seriesTrack'){
+  target.dataset.focusX=idx>=0?point(idx)[0]:[275,588,850][[zone(0),zone(8),zone(11)].indexOf(selected)]
+  centerTrack(target)
+ }
+}
+function centerTrack(svg){
+ const box=svg.parentElement
+ box.scrollLeft=viewCoord(Number(svg.dataset.focusX||520),1040)*svg.clientWidth/1040-box.clientWidth/2
+}
+// Estomper les chiffres coupés, sans masquer les extrémités accessibles du tapis.
+for(const id of ['scroll','orderScroll','seriesScroll','liveScroll']){
+ const box=document.getElementById(id)
+ const updateEdges=()=>{
+  const left=box.scrollLeft
+  const right=box.scrollWidth-box.clientWidth-left
+  box.classList.toggle('more-left',left>1)
+  box.classList.toggle('more-right',right>1)
+ }
+ box.addEventListener('scroll',updateEdges,{passive:true})
+ const resize=new ResizeObserver(updateEdges)
+ resize.observe(box)
+ resize.observe(box.querySelector('svg'))
+}
+function bindZoom(svg,action){
+ svg.onclick=action
+ svg.onkeydown=e=>{
+  if(e.key==='Enter'||e.key===' '){
+   e.preventDefault()
+   if(!e.repeat)action()
+  }
+ }
+}
+for(const oval of [track,document.getElementById('seriesTrack')]){
+ oval.setAttribute('aria-pressed','false')
+ bindZoom(oval,()=>{
+  const zoom=oval.parentElement.classList.toggle('magnified')
+  oval.setAttribute('aria-pressed',String(zoom))
+  centerTrack(oval)
+ })
+ new ResizeObserver(()=>centerTrack(oval)).observe(oval.parentElement)
 }
 let active=0
 // Relative weights per family, independent of the number of eligible positions.
@@ -188,7 +256,7 @@ function restore(saved){
  total=saved.total
  winner.textContent=n;winner.style.background=color(n)
  sector.textContent=zone(wheel.indexOf(n));race(n)
- felt.innerHTML=saved.board
+ drawSurface(felt,saved.board)
  payments.forEach(({form,input,message,ok,skip,hint},i)=>{
   const f=saved.fields[i]
   form.className=f.state;input.value=f.value;message.textContent=f.message
@@ -224,7 +292,7 @@ function round(){
  s+=chip(b.x,b.y,k,'#ff91ad')
  }
 
- felt.innerHTML=s
+ drawSurface(felt,s)
  clearTimeout(timer)
  for(const {form,input,ok,skip,message,hint} of payments){
   form.className=''
@@ -314,13 +382,25 @@ const phoneLayout=matchMedia('(max-width:900px),(pointer:coarse),(max-height:600
 function focusWinner(zoom=phoneLayout.matches){
  const box=felt.parentElement
  box.classList.toggle('zoom',zoom)
- const compact=zoom&&phoneLayout.matches&&matchMedia('(max-height:800px)').matches
- felt.setAttribute('viewBox',compact?'0 42 1120 250':'0 0 1120 390')
+ felt.setAttribute('aria-pressed',String(zoom))
  const n=Number(winner.textContent)
+ const compact=zoom&&phoneLayout.matches
+ // Laisser de la place au sommet des piles sur la ligne des transversales.
+ const offset=compact?6:0
+ let top=compact?38+offset:0,bottom=compact?294+offset:390
+ // A short landscape viewport can omit a distant row only if it has no chips.
+ if(compact&&matchMedia('(orientation:landscape) and (max-height:600px)').matches&&n){
+  const ys=Array.from(felt.querySelectorAll(':scope > g[transform]'),g=>g.transform.baseVal.getItem(0).matrix.f)
+  const middle=234-76*((n-1)%3)
+  if(Math.min(middle,...ys)>=158)top=113
+  else if(Math.max(middle,...ys)<=158)bottom=204
+ }
+ felt.style.setProperty('--fit',1120/(bottom-top))
+ felt.setAttribute('viewBox','0 '+top+' 1120 '+(bottom-top))
  const x=n?131+78*Math.floor((n-1)/3):53
- box.scrollLeft=zoom?x*felt.clientWidth/1120-box.clientWidth/2:0
+ box.scrollLeft=zoom?viewCoord(x)*felt.clientWidth/1120-box.clientWidth/2:0
 }
-felt.onclick=()=>focusWinner(!felt.parentElement.classList.contains('zoom'))
+bindZoom(felt,()=>focusWinner(!felt.parentElement.classList.contains('zoom')))
 window.addEventListener('resize',()=>{
  if(!document.getElementById('exercise').hidden){
   focusWinner(felt.parentElement.classList.contains('zoom'))

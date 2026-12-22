@@ -10,6 +10,38 @@ const seriesGroups=[
  const info=document.getElementById('seriesInfo')
  const positions=new Map(bets.map(b=>[b.nums.join('-'),b]))
  const ui=id=>document.getElementById('series'+id)
+ const viewport=ui('Scroll'),zones=ui('Zones')
+ const centers=[190,443,677,911]
+ let sectionIndex=0
+ function markSection(index){
+  sectionIndex=index
+  Array.from(zones.children).forEach((btn,i)=>btn.setAttribute('aria-pressed',String(index===i)))
+ }
+ function focusSection(index){
+  markSection(index)
+  if(zones.hidden)return
+  viewport.scrollLeft=viewCoord(centers[index])*board.clientWidth/1120-viewport.clientWidth/2
+  viewport.scrollTop=viewCoord(158,390)*board.clientHeight/390-viewport.clientHeight/2
+ }
+ function setZoom(on){
+  viewport.classList.toggle('enlarged',on)
+  ui('Zoom').setAttribute('aria-pressed',String(on))
+  ui('Zoom').textContent=on?'Zoom −':'Zoom +'
+  zones.hidden=!on
+  if(on)focusSection(sectionIndex)
+  else viewport.scrollLeft=0
+ }
+ Array.from(zones.children).forEach((btn,i)=>btn.onclick=()=>focusSection(i))
+ viewport.addEventListener('scroll',()=>{
+  if(zones.hidden||!board.clientWidth)return
+  const x=viewCoord((viewport.scrollLeft+viewport.clientWidth/2)*1120/board.clientWidth)
+  const nearest=centers.reduce((best,c,i)=>Math.abs(c-x)<Math.abs(centers[best]-x)?i:best,0)
+  if(nearest!==sectionIndex)markSection(nearest)
+ })
+ new ResizeObserver(()=>{
+  if(!viewport.clientWidth)return
+  focusSection(sectionIndex)
+ }).observe(viewport)
  let selected=groups[0],target=null,queue=[],timerId,locked=false,testing=false
  const placed=new Map(),history=[]
  function chips(entries){
@@ -23,7 +55,7 @@ const seriesGroups=[
   for(const button of buttons.children)button.setAttribute('aria-pressed',String(button.textContent===group.name))
   race(null,document.getElementById('seriesTrack'),group.name)
   const count=group.positions.reduce((s,p)=>s+p[1],0)
-  board.innerHTML=base+chips(group.positions)
+  drawSurface(board,base+chips(group.positions))
   info.textContent=group.name+' · '+count+' jetons sur '+group.positions.length+' positions'
  }
  for(const group of groups){
@@ -56,7 +88,8 @@ const seriesGroups=[
   board.innerHTML=base+'<g class="placed"></g>'+Array.from(positions,([key,b])=>
    '<rect data-spot="'+key+'" x="'+(b.x-19.5)+'" y="'+(b.y-19)+'" width="39" height="38" fill="transparent" role="button" tabindex="0" aria-label="'+key+'"/>'
   ).join('')
-  ui('Scroll').scrollLeft=0
+  orientLabels(board)
+  focusSection(0)
   drawTest()
  }
  function put(e){
@@ -104,15 +137,12 @@ const seriesGroups=[
   buttons.hidden=test
   ui('Page').classList.toggle('testing',test)
   info.removeAttribute('class')
-  ui('Scroll').classList.remove('enlarged')
-  ui('Zoom').setAttribute('aria-pressed','false')
+  sectionIndex=0
+  setZoom(test&&phoneLayout.matches)
   if(test)begin()
   else display(selected)
  }
- ui('Zoom').onclick=()=>{
-  const enlarged=ui('Scroll').classList.toggle('enlarged')
-  ui('Zoom').setAttribute('aria-pressed',String(enlarged))
- }
+ ui('Zoom').onclick=()=>setZoom(zones.hidden)
  ui('View').onclick=()=>mode(false)
  ui('Test').onclick=()=>mode(true)
  window.addEventListener('hashchange',()=>{
@@ -121,7 +151,7 @@ const seriesGroups=[
  })
  display(groups[0])
  const icon=document.getElementById('seriesIcon')
- icon.setAttribute('viewBox','0 -4 510 164')
+ icon.setAttribute('viewBox','0 -4 479 164')
  race(null,icon,groups[0].name)
  icon.querySelectorAll('text').forEach(t=>{
   if(t.textContent===groups[1].name||t.textContent===groups[2].name)t.remove()

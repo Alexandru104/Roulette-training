@@ -12,19 +12,25 @@ let pictureTimer
  const spots=bets.filter(b=>b.nums.includes(5))
  const collection=[[{"type":"Plein","numeros":[5]},{"type":"Cheval","numeros":[5,8]}],[{"type":"Cheval","numeros":[2,5]},{"type":"Plein","numeros":[5]},{"type":"Cheval","numeros":[5,8]}],[{"type":"Plein","numeros":[5]},{"type":"Cheval","numeros":[4,5]},{"type":"Cheval","numeros":[2,5]},{"type":"Cheval","numeros":[5,8]},{"type":"Cheval","numeros":[5,6]}],[{"type":"Plein","numeros":[5]},{"type":"Carré","numeros":[2,3,5,6]}],[{"type":"Carré","numeros":[2,3,5,6]},{"type":"Plein","numeros":[5]},{"type":"Carré","numeros":[5,6,8,9]}],[{"type":"Carré","numeros":[2,3,5,6]},{"type":"Plein","numeros":[5]},{"type":"Carré","numeros":[5,6,8,9]},{"type":"Carré","numeros":[4,5,7,8]},{"type":"Carré","numeros":[1,2,4,5]}],[{"type":"Carré","numeros":[2,3,5,6]},{"type":"Cheval","numeros":[5,6]}],[{"type":"Carré","numeros":[2,3,5,6]},{"type":"Cheval","numeros":[5,6]},{"type":"Carré","numeros":[5,6,8,9]}],[{"type":"Carré","numeros":[2,3,5,6]},{"type":"Cheval","numeros":[5,6]},{"type":"Carré","numeros":[5,6,8,9]},{"type":"Cheval","numeros":[2,5]},{"type":"Plein","numeros":[5]},{"type":"Cheval","numeros":[5,8]}],[{"type":"Carré","numeros":[2,3,5,6]},{"type":"Cheval","numeros":[5,6]},{"type":"Carré","numeros":[5,6,8,9]},{"type":"Cheval","numeros":[5,8]},{"type":"Plein","numeros":[5]},{"type":"Cheval","numeros":[2,5]},{"type":"Carré","numeros":[1,2,4,5]},{"type":"Cheval","numeros":[4,5]},{"type":"Carré","numeros":[4,5,7,8]}],[{"type":"Carré","numeros":[2,3,5,6]},{"type":"Cheval","numeros":[5,6]},{"type":"Carré","numeros":[5,6,8,9]},{"type":"Cheval","numeros":[5,8]},{"type":"Plein","numeros":[5]},{"type":"Cheval","numeros":[2,5]},{"type":"Carré","numeros":[1,2,4,5]},{"type":"Cheval","numeros":[4,5]},{"type":"Carré","numeros":[4,5,7,8]},{"type":"Sixain","numeros":[4,5,6,7,8,9]},{"type":"Transversale pleine","numeros":[4,5,6]},{"type":"Sixain","numeros":[1,2,3,4,5,6]}],[{"type":"Carré","numeros":[1,2,4,5]},{"type":"Plein","numeros":[5]},{"type":"Carré","numeros":[4,5,7,8]}],[{"type":"Plein","numeros":[5]},{"type":"Carré","numeros":[2,3,5,6]},{"type":"Carré","numeros":[1,2,4,5]}],[{"type":"Plein","numeros":[5]},{"type":"Carré","numeros":[5,6,8,9]},{"type":"Carré","numeros":[4,5,7,8]}],[{"type":"Carré","numeros":[1,2,4,5]},{"type":"Cheval","numeros":[4,5]},{"type":"Carré","numeros":[4,5,7,8]},{"type":"Cheval","numeros":[5,8]},{"type":"Plein","numeros":[5]},{"type":"Cheval","numeros":[2,5]}],[{"type":"Plein","numeros":[5]},{"type":"Cheval","numeros":[5,6]}],[{"type":"Plein","numeros":[5]},{"type":"Cheval","numeros":[4,5]},{"type":"Cheval","numeros":[5,6]}],[{"type":"Carré","numeros":[1,2,4,5]},{"type":"Cheval","numeros":[4,5]},{"type":"Carré","numeros":[4,5,7,8]}],[{"type":"Carré","numeros":[2,3,5,6]},{"type":"Cheval","numeros":[2,5]},{"type":"Carré","numeros":[1,2,4,5]},{"type":"Cheval","numeros":[4,5]},{"type":"Plein","numeros":[5]},{"type":"Cheval","numeros":[5,6]}],[{"type":"Carré","numeros":[4,5,7,8]},{"type":"Cheval","numeros":[4,5]},{"type":"Plein","numeros":[5]},{"type":"Cheval","numeros":[5,6]},{"type":"Carré","numeros":[5,6,8,9]},{"type":"Cheval","numeros":[5,8]}],[{"type":"Carré","numeros":[4,5,7,8]},{"type":"Plein","numeros":[5]},{"type":"Carré","numeros":[1,2,4,5]}]]
  const models=collection.map(row=>row.map(x=>spots.findIndex(b=>b.name===x.type&&b.nums.join()===x.numeros.join())))
+ const plein=spots.indexOf(groups[0][0])
  for(const corner of groups[2]){
-  for(const split of groups[1]){
-   if(!split.nums.every(n=>corner.nums.includes(n)))continue
-   const pair=[spots.indexOf(corner),spots.indexOf(split)]
-   if(!models.some(row=>row.length===2&&pair.every(id=>row.includes(id))))models.push(pair)
+  const adjacent=groups[1].filter(split=>split.nums.every(n=>corner.nums.includes(n)))
+  const c=spots.indexOf(corner)
+  const splits=adjacent.map(split=>spots.indexOf(split))
+  for(const split of splits){
+   models.push([c,split],[plein,c,split])
   }
+  models.push([plein,c,...splits])
  }
- const signatures=models.map(row=>row.slice().sort((a,b)=>a-b).join(','))
- const rounds=[],pairs=[],others=[]
+ // Une entrée par gain, sans doubler une figure saisie dans un ordre différent.
+ const byGain=new Map(),seen=new Set(),rounds=[]
  models.forEach((row,id)=>{
-  const sum=row.reduce((total,j)=>total+spots[j].pay,0)
-  if(sum===25)pairs.push(id)
-  else others.push(id)
+  const signature=[...row].sort((a,b)=>a-b).join(',')
+  if(seen.has(signature))return
+  seen.add(signature)
+  const gain=row.reduce((total,j)=>total+spots[j].pay,0)
+  if(!byGain.has(gain))byGain.set(gain,{ids:[],bag:[],last:null})
+  byGain.get(gain).ids.push(id)
  })
  function shuffle(ids){
   for(let i=ids.length-1;i>0;i--){
@@ -33,20 +39,27 @@ let pictureTimer
   }
   return ids
  }
- let remaining=[]
+ const recent=[]
  function addSeries(){
-  // Rotate all eight 25-point figures over two sets of 28 rounds.
-  if(!remaining.length)remaining=shuffle([...pairs])
-  const selected=remaining.splice(0,pairs.length/2)
-  const extra=shuffle([...others]).slice(0,pairs.length-selected.length)
-  const order=[...others,...selected,...extra]
-  do{
-   shuffle(order)
-  }while(order.some((id,i)=>{
-   const prev=i?order[i-1]:rounds[rounds.length-1]
-   return signatures[id]===signatures[prev]||(pairs.includes(id)&&pairs.includes(prev))
-  }))
-  rounds.push(...order)
+  const pending=[...byGain.values()]
+  while(pending.length){
+   // Garantir six autres gains entre deux occurrences, même à la jonction.
+   const allowed=pending.filter(group=>!recent.includes(group))
+   const group=allowed[randomInt(0,allowed.length-1)]
+   pending.splice(pending.indexOf(group),1)
+   recent.push(group)
+   if(recent.length>Math.floor(byGain.size/2))recent.shift()
+   const {bag,ids}=group
+   if(!bag.length){
+    bag.push(...shuffle([...ids]))
+    if(bag.length>1&&bag[bag.length-1]===group.last){
+     const j=randomInt(0,bag.length-2)
+     ;[bag[j],bag[bag.length-1]]=[bag[bag.length-1],bag[j]]
+    }
+   }
+   group.last=bag.pop()
+   rounds.push(group.last)
+  }
  }
  let index=-1,current
  function render(picks){
@@ -60,8 +73,8 @@ let pictureTimer
   if(i===rounds.length)addSeries()
   index=i
   current=render(models[rounds[i]].map(j=>spots[j]))
-  el("picProgress").textContent=(i%models.length+1)+" / "+models.length
-  table.innerHTML=current.svg
+  el("picProgress").textContent=(i%byGain.size+1)+" / "+byGain.size
+  drawSurface(table,current.svg)
   field.value=output.textContent=field.className=''
   el('picPrev').disabled=i===0
  }

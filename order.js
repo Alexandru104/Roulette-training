@@ -6,11 +6,14 @@ function centerOrder(){
   return
  }
  const n=Number(board.dataset.winner)
- board.parentElement.scrollLeft=(n?131+78*Math.floor((n-1)/3):53)*board.clientWidth/1120-board.parentElement.clientWidth/2
+ // The top chips and the sixains span y=63…291 on the SVG.
+ board.parentElement.scrollTop=viewCoord(177,390)*board.clientHeight/390-board.parentElement.clientHeight/2
+ board.parentElement.scrollLeft=viewCoord(n?131+78*Math.floor((n-1)/3):53)*board.clientWidth/1120-board.parentElement.clientWidth/2
 }
 ;(()=>{
  const el=id=>document.getElementById('order'+id)
  const board=el('Board'),series=el('Ranges'),status=el('Status')
+ new ResizeObserver(centerOrder).observe(board.parentElement)
  const seq=paymentOrder.map(row=>row.map(k=>bets.find(b=>b.nums.join('-')===k)))
  const palette=[['Rose','#ff87bd'],['Bleu','#5594ff'],['Jaune','#ffda45'],['Violet','#bf8aff'],['Orange','#ff963c'],['Gris','#e0e6eb'],['Cyan','#34e6ec']]
  const ranges=[[0,3],[4,33],[34,36]]
@@ -75,7 +78,11 @@ function centerOrder(){
     svg+='<g role="button" tabindex="0" aria-label="'+name+'" data-color="'+name+'"><circle cx="'+x+'" cy="'+y+'" r="18" fill="'+c+'" stroke="'+(i<step?'#52ef90':'white')+'" stroke-width="2"/><circle cx="'+x+'" cy="'+y+'" r="14" fill="none" stroke="#132226" stroke-dasharray="5 6" stroke-width="2"/>'+label(x,y,i<step?i+1:name[0],16,'#0b2023')+'</g>'
    }
   }
-  board.innerHTML=svg
+  drawSurface(board,svg)
+  for(const group of board.querySelectorAll('[data-color]')){
+   const chip=group.querySelector('circle')
+   group.insertAdjacentHTML('afterbegin',rect(+chip.getAttribute('cx')-19.5,+chip.getAttribute('cy')-19,39,38,'transparent','none'))
+  }
   el('Undo').disabled=!step
   el('Colors').innerHTML=test?visible.map(([name,c])=>{
    const paid=targets.slice(0,step).some(t=>t.color[0]===name)
